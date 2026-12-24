@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17152d">
+<meta name="description" content="Offline JEE test analysis and preparation tracker">
+<link rel="manifest" href="manifest.json">
+<title>JEE Test Analysis Pro</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="app">
+<header class="top">
+  <div><div class="brand">JEE <span>ANALYTICS</span></div><div class="muted tiny">TEST ANALYSIS PRO · YOUR PERFORMANCE COMMAND CENTRE</div></div>
+  <span class="pill">OFFLINE READY</span>
+</header>
+<nav class="nav" id="nav">
+  <button class="active" data-view="dashboard">Dashboard</button>
+  <button data-view="tests">Tests</button>
+  <button data-view="add">＋ Add test</button>
+  <button data-view="analytics">Analytics</button>
+  <button data-view="syllabus">My preparation</button>
+  <button data-view="testSyllabus">Test syllabus</button>
+  <button data-view="mistakes">Mistake book</button>
+  <button data-view="reports">Reports & backup</button>
+  <button data-view="settings">Settings</button>
+</nav>
+
+<section id="dashboard" class="view active">
+  <div class="row between"><div><h2>Your progress</h2><p class="muted">A clear picture of every test you take.</p></div><button class="btn" data-go="add">＋ New test</button></div>
+  <div class="grid metrics">
+    <article class="card"><small>Tests taken</small><div class="metric" id="mTests">0</div></article>
+    <article class="card"><small>Latest score</small><div class="metric" id="mScore">—</div><small id="mMax">No test yet</small></article>
+    <article class="card"><small>Latest accuracy</small><div class="metric" id="mAccuracy">—</div></article>
+    <article class="card"><small>Average score</small><div class="metric" id="mAverage">—</div></article>
+  </div>
+  <h3>Score trend</h3><div class="card"><canvas id="trend" height="180"></canvas><p class="muted tiny" id="trendHint">Your scores will appear here after your first test.</p></div>
+  <h3>Recent tests</h3><div id="recent" class="list"></div>
+  <h3>Preparation progress</h3><div class="card" id="prepSummary">Add chapters in My preparation to track progress.</div>
+</section>
+
+<section id="tests" class="view">
+  <div class="row between"><div><h2>Test history</h2><p class="muted">Open a test to review, edit or delete it.</p></div><button class="btn" data-go="add">＋ Add</button></div>
+  <div id="testList" class="list"></div>
+</section>
+
+<section id="add" class="view">
+  <h2 id="formTitle">Record a test</h2><p class="muted">Choose quick entry, question-wise entry, or combine both.</p>
+  <div class="card">
+    <div class="formgrid">
+      <label>Test name *<input id="testName" placeholder="JEE Main Full Mock 01"></label>
+      <label>Date *<input id="testDate" type="date"></label>
+      <label>Test type<select id="testType"><option>JEE Main</option><option>JEE Advanced</option><option>Chapter test</option><option>Part test</option><option>Other</option></select></label>
+      <label>Maximum marks<input id="maxMarks" type="number" min="1" value="300"></label>
+      <label>Duration (minutes)<input id="duration" type="number" min="1" value="180"></label>
+      <label>Marking scheme<select id="scheme"><option value="4,-1">+4 / −1</option><option value="4,0">+4 / 0</option><option value="3,-1">+3 / −1</option><option value="custom">Custom (Settings)</option></select></label>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="btn secondary active" id="quickTab" data-mode="quick">Quick entry</button>
+    <button class="btn secondary" id="detailTab" data-mode="detail">Question-wise</button>
+    <button class="btn secondary" id="bothTab" data-mode="both">Both</button>
+  </div>
+  <div id="quickPanel" class="card">
+    <div class="row between"><b>Quick subject summary</b><span class="tag">75-question default</span></div>
+    <p class="muted tiny">Enter how many questions were correct, incorrect and unattempted in each subject. The default is 25 per subject.</p>
+    <div id="quickSubjects"></div>
+    <div class="notice" id="quickTotals">Total: 75 questions</div>
+  </div>
+  <div id="detailPanel" class="card hidden">
+    <div class="row between"><b>Question-wise log</b><button class="btn small" id="addQuestion">＋ Add question</button></div>
+    <p class="muted tiny">Record subject, chapter, result, time and reason for mistakes.</p>
+    <div id="questionRows"></div>
+  </div>
+  <div class="card gapTop">
+    <div class="row between"><b>Chapters included in this test</b><span class="tag">Test-wise syllabus</span></div>
+    <p class="muted tiny">Select chapters from My preparation or add a test-only chapter.</p>
+    <div id="testChapterPicker"></div>
+    <div class="formgrid">
+      <label>Subject<select id="extraSubject"><option>Physics</option><option>Chemistry</option><option>Mathematics</option></select></label>
+      <label>Extra chapter<input id="extraChapter" placeholder="Chapter name"></label>
+    </div>
+    <button class="btn secondary small" id="addExtraChapter">＋ Add test-only chapter</button>
+  </div>
+  <div class="card gapTop">
+    <h3 class="noTop">Test reflection</h3>
+    <div class="formgrid">
+      <label>Time management<select id="timeRating"><option>Good</option><option>Average</option><option>Poor</option></select></label>
+      <label>Difficulty<select id="difficulty"><option>Moderate</option><option>Easy</option><option>Hard</option><option>Mixed</option></select></label>
+      <label class="wide">What went well?<textarea id="wentWell"></textarea></label>
+      <label class="wide">What will you improve next?<textarea id="improve"></textarea></label>
+    </div>
+    <div class="row"><button class="btn" id="saveTest">Save test analysis</button><button class="btn secondary" id="clearForm">Clear form</button><span id="saveMsg" class="muted tiny"></span></div>
+  </div>
+</section>
+
+<section id="analytics" class="view">
+  <h2>Performance intelligence</h2><p class="muted">Insights are calculated from your recorded test data.</p>
+  <div class="grid metrics">
+    <article class="card"><small>Average accuracy</small><div class="metric" id="aAccuracy">—</div></article>
+    <article class="card"><small>Weakest subject</small><div class="metric" id="aWeak">—</div></article>
+    <article class="card"><small>Questions logged</small><div class="metric" id="aQuestions">0</div></article>
+    <article class="card"><small>Mistakes logged</small><div class="metric" id="aMistakes">0</div></article>
+  </div>
+  <h3>Subject performance</h3><div id="subjectAnalytics" class="card"></div>
+  <h3>Chapter performance (question-wise entries)</h3><div id="chapterAnalytics" class="card"></div>
+</section>
+
+<section id="syllabus" class="view">
+  <h2>My preparation syllabus</h2><p class="muted">Track your own learning separately from the syllabus of each test.</p>
+  <div class="grid metrics">
+    <article class="card"><small>Chapters</small><div class="metric" id="syTotal">0</div></article>
+    <article class="card"><small>Fully completed</small><div class="metric" id="syDone">0</div></article>
+    <article class="card"><small>Overall task progress</small><div class="metric" id="syPercent">0%</div></article>
+    <article class="card"><small>Pending chapters</small><div class="metric" id="syPending">0</div></article>
+  </div>
+  <div class="card gapTop">
+    <b>Add preparation chapter</b>
+    <div class="formgrid">
+      <label>Subject<select id="sySubject"><option>Physics</option><option>Chemistry</option><option>Mathematics</option></select></label>
+      <label>Chapter<select id="syChapter"></select></label>
+      <label class="wide" id="customChapterWrap" hidden>Custom chapter<input id="customChapter" placeholder="Enter chapter name"></label>
+      <label class="wide">Notes / next task (optional)<input id="syNotes" placeholder="Finish PYQs and revise formulas"></label>
+    </div>
+    <button class="btn" id="addSyllabus">＋ Add to preparation checklist</button><span id="syMsg" class="muted tiny"></span>
+  </div>
+  <div class="row between gapTop"><b>Chapter checklist</b><select id="syFilter" class="filter"><option>All</option><option>Physics</option><option>Chemistry</option><option>Mathematics</option></select></div>
+  <div id="syList" class="list gapTop"></div>
+  <p class="notice gapTop">Each chapter has five independent tasks: Lectures, Notes, Revision, Question practice and Chapter test. Completing a preparation task never automatically marks it as covered in a mock test.</p>
+</section>
+
+<section id="testSyllabus" class="view">
+  <h2>Test-wise syllabus</h2><p class="muted">See which chapters appeared in each recorded test.</p>
+  <div class="grid metrics">
+    <article class="card"><small>Tests mapped</small><div class="metric" id="tsTests">0</div></article>
+    <article class="card"><small>Unique tested chapters</small><div class="metric" id="tsChapters">0</div></article>
+    <article class="card"><small>Studied but not tested</small><div class="metric" id="tsUntested">0</div></article>
+    <article class="card"><small>Tested and studied</small><div class="metric" id="tsOverlap">0</div></article>
+  </div>
+  <h3>Recorded test coverage</h3><div id="testSyllabusList" class="list"></div>
+  <h3>Studied but not yet tested</h3><div id="untestedChapters" class="list"></div>
+</section>
+
+<section id="mistakes" class="view"><h2>Mistake book</h2><p class="muted">Question-wise incorrect answers and their recorded reasons.</p><div id="mistakeList" class="list"></div></section>
+
+<section id="reports" class="view">
+  <h2>Reports & backup</h2><p class="muted">Your data is stored locally on this device.</p>
+  <div class="grid">
+    <article class="card"><b>Export backup</b><p class="muted tiny">Download tests, preparation checklist and settings as JSON.</p><button class="btn" id="exportBackup">Export JSON</button></article>
+    <article class="card"><b>Import backup</b><p class="muted tiny">Restore a previously exported JSON backup.</p><input type="file" id="importFile" accept=".json,application/json"></article>
+    <article class="card"><b>Print report</b><p class="muted tiny">Print your test history or save it as PDF.</p><button class="btn secondary" id="printReport">Print / Save PDF</button></article>
+    <article class="card"><b>CSV export</b><p class="muted tiny">Export test summaries for a spreadsheet.</p><button class="btn secondary" id="exportCSV">Export CSV</button></article>
+  </div>
+  <p class="notice gapTop">Important: clearing browser data can erase local records. Export JSON backups regularly and keep a copy outside the app.</p>
+</section>
+
+<section id="settings" class="view">
+  <h2>Settings</h2><div class="card">
+    <div class="formgrid">
+      <label>Custom positive marks<input type="number" id="customPlus" value="4"></label>
+      <label>Custom negative marks<input type="number" id="customMinus" value="-1"></label>
+      <label>Target score<input type="number" id="targetScore" value="250"></label>
+      <label>Target accuracy (%)<input type="number" id="targetAccuracy" value="85"></label>
+    </div><button class="btn" id="saveSettings">Save settings</button><span id="settingsMsg" class="muted tiny"></span>
+  </div>
+  <p class="notice gapTop">This app does not send your test records to a server. Keep your JSON backup safe.</p>
+</section>
+</main>
+<footer class="bottom"><span>JEE TEST ANALYSIS PRO · DATA STORED ON THIS DEVICE</span></footer>
+<script src="app.js"></script>
+</body></html>

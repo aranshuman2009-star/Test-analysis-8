@@ -1,0 +1,10 @@
+{
+  "name": "JEE Test Analysis Pro",
+  "short_name": "JEE Analysis",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0d0c18",
+  "theme_color": "#17152d",
+  "description": "Offline JEE test analysis and preparation tracker",
+  "icons": []
+}
